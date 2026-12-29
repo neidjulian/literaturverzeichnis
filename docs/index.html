@@ -83,7 +83,7 @@
 
           <p class="privacy-note">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
-            Deine Daten verlassen dieses Gerät nicht.
+            Ohne deinen Export verlassen deine Daten dieses Gerät nicht.
           </p>
         </section>
 
@@ -102,6 +102,15 @@
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
               <input id="search" type="search" placeholder="Titel, Autor oder ISBN suchen" autocomplete="off">
             </div>
+          </div>
+
+          <div class="data-transfer">
+            <div class="form-actions" role="group" aria-label="JSON-Backup und Geräteübertragung">
+              <button class="button button-secondary" id="export-data" type="button">JSON exportieren</button>
+              <button class="button button-secondary" id="import-data" type="button">JSON importieren</button>
+              <input id="import-file" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p class="data-hint">Als Backup oder zur Übertragung auf ein anderes Gerät. Der Import ersetzt den aktuellen Bestand nach Rückfrage.</p>
           </div>
 
           <div id="entries" class="entries"></div>
@@ -125,7 +134,7 @@
     <footer class="site-footer">
       <div class="container footer-content">
         <p><strong>Privacy by design:</strong> Deine Einträge werden ausschließlich im lokalen Speicher dieses Browsers abgelegt.</p>
-        <p>Ohne Server keine Synchronisation zwischen verschiedenen Geräten.</p>
+        <p>Keine automatische Synchronisation – JSON-Export und -Import ermöglichen die manuelle Übertragung.</p>
       </div>
     </footer>
 

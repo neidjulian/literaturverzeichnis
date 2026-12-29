@@ -423,6 +423,24 @@ h1 em {
   border-bottom: 1px solid var(--border);
 }
 
+.data-transfer {
+  padding-top: 18px;
+}
+
+.data-transfer .form-actions {
+  margin-top: 0;
+}
+
+.data-transfer .button {
+  flex: 1;
+}
+
+.data-hint {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
 .search-field {
   position: relative;
 }
@@ -750,6 +768,7 @@ h1 em {
   .hero,
   .form-panel,
   .search-field,
+  .data-transfer,
   .entry-actions,
   .site-footer,
   .empty-state {

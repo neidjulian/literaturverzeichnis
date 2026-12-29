@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   createEntry,
   deserializeEntries,
+  deserializeImport,
   filterEntries,
+  serializeEntries,
   updateEntry,
   validateEntry
 } from "../docs/app.js";
@@ -103,6 +105,33 @@ test("Ungültige Einträge im lokalen Speicher werden ignoriert", () => {
 test("Beschädigte Speicherdaten werden als Fehler gemeldet", () => {
   assert.throws(() => deserializeEntries("{kaputt"), SyntaxError);
   assert.throws(() => deserializeEntries("{}"), /Ungültiges Datenformat/);
+});
+
+test("JSON-Export und -Import bilden einen vollständigen Roundtrip", () => {
+  const entries = [
+    createEntry(validInput, "1", "2026-01-01T00:00:00.000Z"),
+    createEntry({ title: "1984", author: "George Orwell" }, "2", "2026-01-02T00:00:00.000Z")
+  ];
+
+  assert.deepEqual(deserializeImport(serializeEntries(entries)), entries);
+  assert.deepEqual(deserializeImport(serializeEntries([])), []);
+});
+
+test("Der Import lehnt beschädigte oder falsche JSON-Daten ab", () => {
+  assert.throws(() => deserializeImport("{kaputt"), SyntaxError);
+  assert.throws(() => deserializeImport("{}"), /Ungültiges Datenformat/);
+});
+
+test("Der Import lehnt ungültige Einträge ab", () => {
+  const valid = createEntry(validInput, "1", "2026-01-01T00:00:00.000Z");
+
+  assert.throws(() => deserializeImport(JSON.stringify([valid, { ...valid, id: "2", title: "" }])), /ungültige Einträge/);
+  assert.throws(() => deserializeImport(JSON.stringify([{ ...valid, pages: "0" }])), /ungültige Einträge/);
+});
+
+test("Der Import lehnt doppelte IDs ab", () => {
+  const entry = createEntry(validInput, "1", "2026-01-01T00:00:00.000Z");
+  assert.throws(() => deserializeImport(JSON.stringify([entry, entry])), /doppelte IDs/);
 });
 
 test("Die Suche durchsucht alle angezeigten Felder ohne Groß-/Kleinschreibung", () => {

@@ -57,6 +57,10 @@ export function updateEntry(entry, input, timestamp = new Date().toISOString()) 
   };
 }
 
+export function serializeEntries(entries) {
+  return JSON.stringify(entries, null, 2);
+}
+
 export function deserializeEntries(raw) {
   if (!raw) {
     return [];
@@ -86,6 +90,28 @@ export function deserializeEntries(raw) {
       updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : ""
     }];
   });
+}
+
+export function deserializeImport(raw) {
+  const parsed = JSON.parse(raw);
+
+  if (!Array.isArray(parsed)) {
+    throw new Error("Ungültiges Datenformat.");
+  }
+
+  const entries = deserializeEntries(raw);
+  const uniqueIds = new Set(entries.map((entry) => entry.id));
+  const hasInvalidEntries = parsed.some((entry) => Object.keys(validateEntry(entry)).length > 0);
+
+  if (hasInvalidEntries || entries.length !== parsed.length) {
+    throw new Error("Die Datei enthält ungültige Einträge.");
+  }
+
+  if (uniqueIds.size !== entries.length) {
+    throw new Error("Die Datei enthält doppelte IDs.");
+  }
+
+  return entries;
 }
 
 export function filterEntries(entries, query) {
@@ -119,6 +145,9 @@ function initApp() {
   const noResults = byId("no-results");
   const storageWarning = byId("storage-warning");
   const status = byId("status");
+  const exportData = byId("export-data");
+  const importData = byId("import-data");
+  const importFile = byId("import-file");
   const fields = {
     title: byId("title"),
     author: byId("author"),
@@ -331,6 +360,57 @@ function initApp() {
     render();
     showStatus(persisted ? "Eintrag gelöscht." : "Eintrag entfernt, aber die Löschung konnte nicht dauerhaft gespeichert werden.");
   }
+
+  function exportEntries() {
+    const blob = new Blob([serializeEntries(entries)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = `literaturverzeichnis-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    showStatus("JSON-Datei exportiert.");
+  }
+
+  async function importEntries(file) {
+    try {
+      const importedEntries = deserializeImport(await file.text());
+      const confirmed = window.confirm(
+        `${importedEntries.length} ${importedEntries.length === 1 ? "Eintrag" : "Einträge"} importieren? Der aktuelle Bestand wird dabei ersetzt.`
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      entries = importedEntries;
+      searchInput.value = "";
+      const persisted = persistEntries();
+      resetForm();
+      render();
+      showStatus(
+        persisted
+          ? "JSON-Datei erfolgreich importiert."
+          : "Die Daten wurden nur vorübergehend importiert, weil die lokale Speicherung blockiert ist."
+      );
+    } catch {
+      window.alert("Die Datei konnte nicht importiert werden. Bitte wähle eine unveränderte JSON-Datei, die mit dieser App exportiert wurde.");
+    } finally {
+      importFile.value = "";
+    }
+  }
+
+  exportData.addEventListener("click", exportEntries);
+  importData.addEventListener("click", () => importFile.click());
+  importFile.addEventListener("change", () => {
+    const file = importFile.files?.[0];
+    if (file) {
+      void importEntries(file);
+    }
+  });
 
   form.addEventListener("submit", handleSubmit);
   cancelEdit.addEventListener("click", resetForm);

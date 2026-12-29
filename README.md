@@ -9,6 +9,7 @@ Eine statische, browserbasierte Anwendung zur Verwaltung eines persönlichen Lit
 - Vorhandene Einträge bearbeiten und nach Rückfrage löschen
 - Gesamtbestand nach Titel, Autor, Seitenzahl oder ISBN durchsuchen
 - Einträge automatisch im `localStorage` des Browsers speichern
+- Vollständigen Bestand als JSON-Datei exportieren und validiert wieder importieren
 - Bedienung per Tastatur, fehlerverständliche Meldungen und optimierte Darstellung für Smartphones
 - Druckansicht für die eingetragene Literaturliste
 
@@ -31,7 +32,7 @@ npm test
 npm run check
 ```
 
-Die Tests prüfen die Eingabevalidierung, das Anlegen und Aktualisieren von Einträgen, das Lesen lokaler Speicherdaten, die Suche sowie die Verbindung zwischen HTML und JavaScript.
+Die Tests prüfen die Eingabevalidierung, das Anlegen und Aktualisieren von Einträgen, das Lesen lokaler Speicherdaten, JSON-Export und -Import, die Suche sowie die Verbindung zwischen HTML und JavaScript.
 
 Der Workflow `.github/workflows/ci.yml` führt beide Befehle automatisch bei jedem Pull Request, bei Pushes auf `main` und auf manuelle Anforderung über GitHub Actions aus.
 
@@ -45,6 +46,14 @@ Wichtig:
 - Es gibt ohne Backend keine automatische Synchronisation zwischen Browsern oder Geräten.
 - Das Löschen der Website-Daten oder die Verwendung eines anderen Browserprofils entfernt beziehungsweise verbirgt die Einträge.
 - Blockiert der Browser die lokale Speicherung, weist die Anwendung darauf hin.
+
+## Backup und Übertragung auf ein anderes Gerät
+
+1. Auf dem Quellgerät **„JSON exportieren“** auswählen. Die heruntergeladene Datei enthält immer den vollständigen Bestand, unabhängig von einer aktiven Suche.
+2. Die JSON-Datei auf das Zielgerät übertragen und dort **„JSON importieren“** auswählen.
+3. Die Datei auswählen und die Rückfrage bestätigen.
+
+Der Import prüft das JSON-Format, Pflichtfelder, Seitenzahlen und eindeutige IDs, bevor Daten übernommen werden. Nach der Bestätigung **ersetzt der importierte Bestand den aktuellen Bestand auf dem Zielgerät**. Eine automatische Synchronisation findet weiterhin nicht statt; nach späteren Änderungen ist ein neuer Export und Import erforderlich. Die JSON-Datei enthält die Literaturdaten und sollte wie ein Backup aufbewahrt werden.
 
 ## Veröffentlichung mit GitHub Pages
 
