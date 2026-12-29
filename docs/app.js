@@ -8,8 +8,11 @@ export function normalizeEntryInput(input) {
   return {
     title: cleanText(input?.title),
     author: cleanText(input?.author),
+    publisher: cleanText(input?.publisher),
+    edition: cleanText(input?.edition),
     pages: cleanText(input?.pages),
-    isbn: cleanText(input?.isbn)
+    isbn: cleanText(input?.isbn),
+    category: cleanText(input?.category)
   };
 }
 
@@ -114,15 +117,38 @@ export function deserializeImport(raw) {
   return entries;
 }
 
-export function filterEntries(entries, query) {
-  const normalizedQuery = cleanText(query).toLocaleLowerCase("de-DE");
+export function getCategories(entries) {
+  const categories = entries
+    .map((entry) => cleanText(entry.category))
+    .filter(Boolean);
 
-  if (!normalizedQuery) {
-    return [...entries];
-  }
+  return [...new Set(categories)].sort((a, b) => a.localeCompare(b, "de"));
+}
+
+export function filterEntries(entries, query, category = "") {
+  const normalizedQuery = cleanText(query).toLocaleLowerCase("de-DE");
+  const normalizedCategory = cleanText(category).toLocaleLowerCase("de-DE");
 
   return entries.filter((entry) => {
-    return [entry.title, entry.author, entry.pages, entry.isbn].some((value) => {
+    const entryCategory = cleanText(entry.category).toLocaleLowerCase("de-DE");
+
+    if (normalizedCategory && entryCategory !== normalizedCategory) {
+      return false;
+    }
+
+    if (!normalizedQuery) {
+      return true;
+    }
+
+    return [
+      entry.title,
+      entry.author,
+      entry.publisher,
+      entry.edition,
+      entry.pages,
+      entry.isbn,
+      entry.category
+    ].some((value) => {
       return cleanText(value).toLocaleLowerCase("de-DE").includes(normalizedQuery);
     });
   });
@@ -138,6 +164,8 @@ function initApp() {
   const submitLabel = byId("submit-label");
   const cancelEdit = byId("cancel-edit");
   const searchInput = byId("search");
+  const categoryFilter = byId("category-filter");
+  const categorySuggestions = byId("category-suggestions");
   const clearSearch = byId("clear-search");
   const entriesContainer = byId("entries");
   const entryCount = byId("entry-count");
@@ -151,8 +179,11 @@ function initApp() {
   const fields = {
     title: byId("title"),
     author: byId("author"),
+    publisher: byId("publisher"),
+    edition: byId("edition"),
     pages: byId("pages"),
-    isbn: byId("isbn")
+    isbn: byId("isbn"),
+    category: byId("category")
   };
   const errorElements = {
     title: byId("title-error"),
@@ -195,8 +226,12 @@ function initApp() {
 
   function clearFieldError(name) {
     fields[name].removeAttribute("aria-invalid");
-    errorElements[name].textContent = "";
-    errorElements[name].hidden = true;
+    const errorElement = errorElements[name];
+
+    if (errorElement) {
+      errorElement.textContent = "";
+      errorElement.hidden = true;
+    }
   }
 
   function clearErrors() {
@@ -247,6 +282,7 @@ function initApp() {
     const card = document.createElement("article");
     const title = document.createElement("h3");
     const author = document.createElement("p");
+    const category = document.createElement("span");
     const meta = document.createElement("dl");
     const actions = document.createElement("div");
     const editButton = document.createElement("button");
@@ -258,8 +294,13 @@ function initApp() {
     title.textContent = entry.title;
     author.className = "entry-author";
     author.textContent = entry.author;
+    category.className = "entry-category";
+    category.textContent = cleanText(entry.category);
+    category.hidden = !entry.category;
     meta.className = "entry-meta";
     meta.append(
+      createMetaItem("Verlag", entry.publisher || "–"),
+      createMetaItem("Auflage", entry.edition || "–"),
       createMetaItem("Seitenzahl", entry.pages ? `${entry.pages} Seiten` : "–"),
       createMetaItem("ISBN-Nr.", entry.isbn || "–")
     );
@@ -277,16 +318,41 @@ function initApp() {
     deleteButton.textContent = "Löschen";
     deleteButton.setAttribute("aria-label", `${entry.title} löschen`);
     actions.append(editButton, deleteButton);
-    card.append(title, author, meta, actions);
+    card.append(category, title, author, meta, actions);
     return card;
   }
 
-  function render() {
-    const orderedEntries = [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    const visibleEntries = filterEntries(orderedEntries, searchInput.value);
-    const hasQuery = Boolean(cleanText(searchInput.value));
+  function renderCategoryOptions() {
+    const selectedCategory = categoryFilter.value;
+    const categories = getCategories(entries);
+    const allCategories = document.createElement("option");
 
-    entryCount.textContent = hasQuery
+    allCategories.value = "";
+    allCategories.textContent = "Alle Kategorien";
+    categoryFilter.replaceChildren(allCategories);
+    categorySuggestions.replaceChildren();
+
+    categories.forEach((category) => {
+      const filterOption = document.createElement("option");
+      const suggestion = document.createElement("option");
+
+      filterOption.value = category;
+      filterOption.textContent = category;
+      suggestion.value = category;
+      categoryFilter.append(filterOption);
+      categorySuggestions.append(suggestion);
+    });
+
+    categoryFilter.value = categories.includes(selectedCategory) ? selectedCategory : "";
+  }
+
+  function render() {
+    renderCategoryOptions();
+    const orderedEntries = [...entries].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const visibleEntries = filterEntries(orderedEntries, searchInput.value, categoryFilter.value);
+    const hasFilters = Boolean(cleanText(searchInput.value) || cleanText(categoryFilter.value));
+
+    entryCount.textContent = hasFilters
       ? `${visibleEntries.length} Treffer bei ${entries.length} ${entries.length === 1 ? "Eintrag" : "Einträgen"}`
       : `${entries.length} ${entries.length === 1 ? "Eintrag" : "Einträge"}`;
 
@@ -304,7 +370,7 @@ function initApp() {
 
     editingId = id;
     Object.entries(fields).forEach(([name, input]) => {
-      input.value = entry[name];
+      input.value = entry[name] || "";
     });
     clearErrors();
     formTitle.textContent = "Eintrag bearbeiten";
@@ -388,6 +454,7 @@ function initApp() {
 
       entries = importedEntries;
       searchInput.value = "";
+      categoryFilter.value = "";
       const persisted = persistEntries();
       resetForm();
       render();
@@ -415,8 +482,10 @@ function initApp() {
   form.addEventListener("submit", handleSubmit);
   cancelEdit.addEventListener("click", resetForm);
   searchInput.addEventListener("input", render);
+  categoryFilter.addEventListener("change", render);
   clearSearch.addEventListener("click", () => {
     searchInput.value = "";
+    categoryFilter.value = "";
     render();
     searchInput.focus();
   });

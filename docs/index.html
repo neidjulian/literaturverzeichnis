@@ -60,6 +60,18 @@
 
             <div class="field-row">
               <div class="field">
+                <label for="publisher">Verlag <span class="optional">optional</span></label>
+                <input id="publisher" name="publisher" type="text" maxlength="200" autocomplete="off" placeholder="z. B. Suhrkamp">
+              </div>
+
+              <div class="field">
+                <label for="edition">Auflage <span class="optional">optional</span></label>
+                <input id="edition" name="edition" type="text" maxlength="200" autocomplete="off" placeholder="z. B. 2., überarbeitete Auflage">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
                 <label for="pages">Seitenzahl <span class="optional">optional</span></label>
                 <input id="pages" name="pages" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 128" aria-describedby="pages-error">
                 <p class="field-error" id="pages-error" hidden></p>
@@ -70,6 +82,12 @@
                 <input id="isbn" name="isbn" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="978-3-16-148410-0" aria-describedby="isbn-error">
                 <p class="field-error" id="isbn-error" hidden></p>
               </div>
+            </div>
+
+            <div class="field">
+              <label for="category">Kategorie <span class="optional">optional</span></label>
+              <input id="category" name="category" type="text" maxlength="120" list="category-suggestions" autocomplete="off" placeholder="z. B. Belletristik">
+              <datalist id="category-suggestions"></datalist>
             </div>
 
             <div class="form-actions">
@@ -97,10 +115,19 @@
               </div>
             </div>
 
-            <div class="search-field">
-              <label class="sr-only" for="search">Einträge durchsuchen</label>
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-              <input id="search" type="search" placeholder="Titel, Autor oder ISBN suchen" autocomplete="off">
+            <div class="list-tools">
+              <div class="search-field">
+                <label class="sr-only" for="search">Einträge durchsuchen</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                <input id="search" type="search" placeholder="Titel, Autor, Verlag oder Kategorie suchen" autocomplete="off">
+              </div>
+
+              <div class="category-filter-field">
+                <label class="sr-only" for="category-filter">Nach Kategorie filtern</label>
+                <select id="category-filter">
+                  <option value="">Alle Kategorien</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -124,8 +151,8 @@
           <div id="no-results" class="empty-state" hidden>
             <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="12"></circle><path d="m30 30 10 10M16 21h10"></path></svg>
             <h3>Keine Treffer</h3>
-            <p>Für deine Suche wurde kein passender Eintrag gefunden.</p>
-            <button id="clear-search" class="text-button" type="button">Suche zurücksetzen</button>
+            <p>Für deine Suche oder Kategorienauswahl wurde kein passender Eintrag gefunden.</p>
+            <button id="clear-search" class="text-button" type="button">Filter zurücksetzen</button>
           </div>
         </section>
       </div>
