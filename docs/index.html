@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dein persönliches Literaturverzeichnis für Titel, Autoren, Seitenzahlen und ISBN-Nummern. Lokal und datenschutzfreundlich im Browser.">
+    <meta name="theme-color" content="#183f35">
+    <title>Literaturverzeichnis – Deine persönliche Sammlung</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Zum Inhalt springen</a>
+
+    <header class="site-header">
+      <div class="container header-content">
+        <a class="brand" href="./" aria-label="Literaturverzeichnis – Startseite">
+          <span class="brand-mark" aria-hidden="true">L</span>
+          <span>Literaturverzeichnis</span>
+        </a>
+        <span class="local-badge">
+          <span class="status-dot" aria-hidden="true"></span>
+          Lokal gespeichert
+        </span>
+      </div>
+    </header>
+
+    <main id="main-content" class="container">
+      <section class="hero" aria-labelledby="page-title">
+        <p class="eyebrow">Deine persönliche Sammlung</p>
+        <h1 id="page-title">Alle Quellen.<br><em>Ein Ort.</em></h1>
+        <p class="hero-text">Erfasse deine Literatur übersichtlich und greife jederzeit auf deine Einträge zu – direkt im Browser, ohne Konto und ohne Server.</p>
+      </section>
+
+      <div id="storage-warning" class="notice" role="alert" hidden></div>
+
+      <div class="workspace">
+        <section class="panel form-panel" aria-labelledby="form-title">
+          <div class="section-heading">
+            <span class="section-number" aria-hidden="true">01</span>
+            <div>
+              <h2 id="form-title">Neuer Eintrag</h2>
+              <p id="form-description">Füge deiner Sammlung eine Quelle hinzu.</p>
+            </div>
+          </div>
+
+          <form id="entry-form" novalidate>
+            <div class="field">
+              <label for="title">Titel <span class="required" aria-hidden="true">*</span></label>
+              <input id="title" name="title" type="text" maxlength="300" required autocomplete="off" placeholder="z. B. Die Verwandlung" aria-describedby="title-error">
+              <p class="field-error" id="title-error" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="author">Autor <span class="required" aria-hidden="true">*</span></label>
+              <input id="author" name="author" type="text" maxlength="300" required autocomplete="off" placeholder="z. B. Franz Kafka" aria-describedby="author-error">
+              <p class="field-error" id="author-error" hidden></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="pages">Seitenzahl <span class="optional">optional</span></label>
+                <input id="pages" name="pages" type="number" min="1" step="1" inputmode="numeric" placeholder="z. B. 128" aria-describedby="pages-error">
+                <p class="field-error" id="pages-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label for="isbn">ISBN-Nr. <span class="optional">optional</span></label>
+                <input id="isbn" name="isbn" type="text" maxlength="30" autocomplete="off" spellcheck="false" placeholder="978-3-16-148410-0" aria-describedby="isbn-error">
+                <p class="field-error" id="isbn-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="button button-primary" id="submit-button" type="submit">
+                <span aria-hidden="true">+</span>
+                <span id="submit-label">Eintrag hinzufügen</span>
+              </button>
+              <button class="button button-secondary" id="cancel-edit" type="button" hidden>Abbrechen</button>
+            </div>
+          </form>
+
+          <p class="privacy-note">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 5 6v5c0 4.6 2.9 8.1 7 10 4.1-1.9 7-5.4 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            Ohne deinen Export verlassen deine Daten dieses Gerät nicht.
+          </p>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="list-title">
+          <div class="list-header">
+            <div class="section-heading">
+              <span class="section-number" aria-hidden="true">02</span>
+              <div>
+                <h2 id="list-title">Deine Einträge</h2>
+                <p id="entry-count">0 Einträge</p>
+              </div>
+            </div>
+
+            <div class="search-field">
+              <label class="sr-only" for="search">Einträge durchsuchen</label>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+              <input id="search" type="search" placeholder="Titel, Autor oder ISBN suchen" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="data-transfer">
+            <div class="form-actions" role="group" aria-label="JSON-Backup und Geräteübertragung">
+              <button class="button button-secondary" id="export-data" type="button">JSON exportieren</button>
+              <button class="button button-secondary" id="import-data" type="button">JSON importieren</button>
+              <input id="import-file" type="file" accept=".json,application/json" hidden>
+            </div>
+            <p class="data-hint">Als Backup oder zur Übertragung auf ein anderes Gerät. Der Import ersetzt den aktuellen Bestand nach Rückfrage.</p>
+          </div>
+
+          <div id="entries" class="entries"></div>
+
+          <div id="empty-state" class="empty-state">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M8 10h12a6 6 0 0 1 6 6v24a8 8 0 0 0-8-6H8V10Z"></path><path d="M40 10H28a6 6 0 0 0-2 1v29a8 8 0 0 1 8-6h6V10Z"></path></svg>
+            <h3>Noch keine Einträge</h3>
+            <p>Füge links deine erste Quelle hinzu. Sie erscheint dann hier in deiner Sammlung.</p>
+          </div>
+
+          <div id="no-results" class="empty-state" hidden>
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle cx="21" cy="21" r="12"></circle><path d="m30 30 10 10M16 21h10"></path></svg>
+            <h3>Keine Treffer</h3>
+            <p>Für deine Suche wurde kein passender Eintrag gefunden.</p>
+            <button id="clear-search" class="text-button" type="button">Suche zurücksetzen</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <p><strong>Privacy by design:</strong> Deine Einträge werden ausschließlich im lokalen Speicher dieses Browsers abgelegt.</p>
+        <p>Keine automatische Synchronisation – JSON-Export und -Import ermöglichen die manuelle Übertragung.</p>
+      </div>
+    </footer>
+
+    <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  </body>
+</html>

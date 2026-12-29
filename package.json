@@ -1,0 +1,10 @@
+{
+  "name": "literaturverzeichnis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check docs/app.js",
+    "test": "node --test tests/*.test.js"
+  }
+}
