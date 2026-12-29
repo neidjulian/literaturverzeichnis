@@ -15,10 +15,13 @@ test("Alle im Skript verwendeten Element-IDs existieren im HTML", () => {
 });
 
 test("Alle Eingabefelder besitzen ein zugeordnetes Label", () => {
-  for (const id of ["title", "author", "pages", "isbn", "search"]) {
+  for (const id of ["title", "author", "publisher", "edition", "pages", "isbn", "category", "search"]) {
     assert.match(html, new RegExp(`<label[^>]*for="${id}"`));
     assert.match(html, new RegExp(`<input[^>]*id="${id}"`));
   }
+
+  assert.match(html, /<label[^>]*for="category-filter"/);
+  assert.match(html, /<select[^>]*id="category-filter"/);
 });
 
 test("Das HTML ist deutsch, responsiv und ohne externe Ressourcen", () => {
