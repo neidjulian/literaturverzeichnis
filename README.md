@@ -33,6 +33,8 @@ npm run check
 
 Die Tests prüfen die Eingabevalidierung, das Anlegen und Aktualisieren von Einträgen, das Lesen lokaler Speicherdaten, die Suche sowie die Verbindung zwischen HTML und JavaScript.
 
+Der Workflow `.github/workflows/ci.yml` führt beide Befehle automatisch bei jedem Pull Request, bei Pushes auf `main` und auf manuelle Anforderung über GitHub Actions aus.
+
 ## Datenspeicherung und Datenschutz
 
 Die Einträge werden ausschließlich unter dem Schlüssel `literaturverzeichnis.entries.v1` im lokalen Speicher des verwendeten Browsers abgelegt. Es werden keine Daten an einen Server übertragen.
@@ -64,4 +66,5 @@ Für GitHub Pages nach der Tarifentscheidung:
 - `docs/app.js` – Datenmodell, lokale Speicherung und Bedienlogik
 - `docs/favicon.svg` – Anwendungsicon
 - `tests/` – automatisierte Tests ohne externe Abhängigkeiten
+- `.github/workflows/ci.yml` – automatische Tests und Syntaxprüfung
 - `.github/workflows/pages.yml` – vorbereitete Pages-Bereitstellung
